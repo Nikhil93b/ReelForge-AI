@@ -1,0 +1,33 @@
+{
+  "buildCommand": "npm run build",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "env": {
+    "DATABASE_URL": "@database-url",
+    "NEXTAUTH_SECRET": "@nextauth-secret",
+    "NEXTAUTH_URL": "@nextauth-url",
+    "REDIS_HOST": "@redis-host",
+    "REDIS_PORT": "@redis-port",
+    "REDIS_PASSWORD": "@redis-password",
+    "S3_BUCKET_NAME": "@s3-bucket-name",
+    "S3_REGION": "@s3-region",
+    "S3_ACCESS_KEY_ID": "@s3-access-key-id",
+    "S3_SECRET_ACCESS_KEY": "@s3-secret-access-key",
+    "S3_ENDPOINT": "@s3-endpoint",
+    "STRIPE_SECRET_KEY": "@stripe-secret-key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe-webhook-secret",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": "@stripe-publishable-key",
+    "SENTRY_DSN": "@sentry-dsn",
+    "NEXT_PUBLIC_SENTRY_DSN": "@public-sentry-dsn",
+    "POSTHOG_KEY": "@posthog-key",
+    "NEXT_PUBLIC_POSTHOG_KEY": "@public-posthog-key",
+    "POSTHOG_HOST": "@posthog-host"
+  },
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_POSTHOG_KEY": "@public-posthog-key",
+      "NEXT_PUBLIC_SENTRY_DSN": "@public-sentry-dsn"
+    }
+  }
+}

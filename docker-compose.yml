@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: reelforge-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: reelforge-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: reelforge
+      POSTGRES_PASSWORD: reelforge_password
+      POSTGRES_DB: reelforge
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reelforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  ai-worker:
+    build:
+      context: ./services/ai-worker
+      dockerfile: Dockerfile
+    container_name: reelforge-ai-worker
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DATABASE_URL=postgresql://reelforge:reelforge_password@postgres:5432/reelforge?schema=public
+      - WORKER_CONCURRENCY=1
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./services/ai-worker:/app
+    restart: unless-stopped
+
+  render-worker:
+    build:
+      context: ./services/render-worker
+      dockerfile: Dockerfile
+    container_name: reelforge-render-worker
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DATABASE_URL=postgresql://reelforge:reelforge_password@postgres:5432/reelforge?schema=public
+      - WORKER_CONCURRENCY=1
+      - LOG_LEVEL=INFO
+      - FFMPEG_PATH=ffmpeg
+      - FFPROBE_PATH=ffprobe
+    volumes:
+      - ./services/render-worker:/app
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  postgres_data:
