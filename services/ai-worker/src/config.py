@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     redis_db: int = 0
 
     # Database
-    database_url: str
+    database_url: str = "postgresql://user:password@localhost:5432/reelforge"
 
     # Storage (S3/R2)
     s3_bucket_name: str = ""
@@ -29,8 +29,11 @@ class Settings(BaseSettings):
     whisper_compute_type: str = "int8"
 
     # API
-    nextauth_secret: str = ""
+    nextauth_secret: str = "development-secret-key-change-in-production"
     nextauth_url: str = "http://localhost:3000"
+    
+    # Render Worker API (for orchestration)
+    render_worker_url: str = "http://localhost:8000"
 
     class Config:
         env_file = ".env"

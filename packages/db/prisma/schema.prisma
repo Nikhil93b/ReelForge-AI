@@ -14,6 +14,7 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String?
+  credits       Int       @default(10)  // Starting credits for new users
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -87,8 +88,10 @@ model Upload {
   userId      String
   filename    String
   url         String
+  storageKey  String?
   size        Int
   mimeType    String
+  type        String   @default("file") // "audio", "video", "file"
   status      String   @default("uploaded")
   createdAt   DateTime @default(now())
 

@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verify } from "jsonwebtoken";
+import { withLogging } from "@/lib/middleware";
+import { withRateLimit, rateLimiters, keyGenerators } from "@/lib/rateLimiter";
+import { handleApiError } from "@/lib/errorTracking";
 
-export async function POST(request: NextRequest) {
+export const POST = withLogging(async (request: NextRequest) => {
   try {
+    // Apply rate limiting
+    await withRateLimit(rateLimiters.api, keyGenerators.byUser)(request);
+    
     const body = await request.json();
     const { name, audioUrl, videoUrls } = body;
 
@@ -50,20 +56,25 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { message: "Project created successfully", projectId: project.id },
+      { message: "Project created successfully", id: project.id, name: project.name },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating project:", error);
+    if (error instanceof Error) {
+      return handleApiError(error);
+    }
     return NextResponse.json(
       { error: "Failed to create project" },
       { status: 500 }
     );
   }
-}
+});
 
-export async function GET(request: NextRequest) {
+export const GET = withLogging(async (request: NextRequest) => {
   try {
+    // Apply rate limiting
+    await withRateLimit(rateLimiters.api, keyGenerators.byUser)(request);
+    
     // Get token from Authorization header
     const authHeader = request.headers.get("authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -87,7 +98,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Get projects for user
+    // Get projects for user with optimized query
     const projects = await prisma.project.findMany({
       where: {
         userId: decoded.userId,
@@ -95,18 +106,37 @@ export async function GET(request: NextRequest) {
       orderBy: {
         createdAt: "desc",
       },
-      include: {
-        uploads: true,
-        renderJobs: true,
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        audioUrl: true,
+        videoUrls: true,
+        renderJobs: {
+          select: {
+            id: true,
+            status: true,
+            result: true,
+            createdAt: true,
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          take: 1,
+        },
       },
     });
 
     return NextResponse.json({ projects });
   } catch (error) {
-    console.error("Error fetching projects:", error);
+    if (error instanceof Error) {
+      return handleApiError(error);
+    }
     return NextResponse.json(
       { error: "Failed to fetch projects" },
       { status: 500 }
     );
   }
-}
+});

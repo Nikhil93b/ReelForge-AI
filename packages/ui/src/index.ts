@@ -21,3 +21,4 @@ export {
   DropdownMenuRadioGroup,
 } from "./components/dropdown-menu";
 export { Avatar, AvatarImage, AvatarFallback } from "./components/avatar";
+export { Switch } from "./components/switch";

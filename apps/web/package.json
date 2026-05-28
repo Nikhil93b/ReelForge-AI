@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "clean": "rm -rf .next",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed"
@@ -24,9 +27,11 @@
     "tailwindcss-animate": "^1.0.7",
     "@reelforge/db": "file:../../packages/db",
     "@reelforge/ui": "file:../../packages/ui",
+    "@reelforge/storage": "file:../../packages/storage",
     "@prisma/client": "^5.22.0",
     "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "resend": "^3.2.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
@@ -35,11 +40,18 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.5",
     "@playwright/test": "^1.40.0",
+    "@testing-library/react": "^14.1.0",
+    "@testing-library/jest-dom": "^6.1.0",
+    "@testing-library/user-event": "^14.5.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "@vitest/coverage-v8": "^1.1.0",
     "autoprefixer": "^10.4.17",
     "eslint": "^8.56.0",
     "eslint-config-next": "^14.2.0",
+    "jsdom": "^23.0.0",
     "postcss": "^8.4.35",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.0"
   }
 }
